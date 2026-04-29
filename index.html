@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APUSH Matching Game – Terms to 5 Sections</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body {
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            background: #eef2f7;
+            padding: 1.5rem;
+            color: #1a2c3e;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            padding: 1.5rem;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #1e3a5f, #2a5f8a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+        }
+        .sub {
+            text-align: center;
+            color: #5a6e7c;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.75rem;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 48px;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        select, button {
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        button {
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            transition: 0.2s;
+        }
+        button:hover { background: #2a5f8a; }
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .score-board {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: #f1f5f9;
+            padding: 0.5rem;
+            border-radius: 60px;
+        }
+        .match-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+        .terms-column, .texts-column {
+            flex: 1;
+            min-width: 280px;
+            background: #fefefe;
+            border-radius: 24px;
+            padding: 0.5rem;
+        }
+        .column-title {
+            font-weight: 600;
+            text-align: center;
+            padding: 0.5rem;
+            background: #e2e8f0;
+            border-radius: 40px;
+            margin-bottom: 1rem;
+        }
+        .term-card, .text-card {
+            background: white;
+            border-left: 6px solid;
+            margin: 0.75rem 0;
+            padding: 0.8rem;
+            border-radius: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .term-card { border-left-color: #3498db; font-weight: 600; }
+        .text-card { border-left-color: #e67e22; }
+        .term-card.selected { background: #dbeafe; border-left-color: #1e3a5f; transform: scale(1.01); }
+        .term-card.matched, .text-card.matched {
+            opacity: 0.6;
+            background: #e2e8f0;
+            text-decoration: line-through;
+            cursor: default;
+            pointer-events: none;
+        }
+        .text-card:hover:not(.matched) { background: #fef3c7; }
+        .term-card:hover:not(.matched) { background: #e0f2fe; }
+        .message-area {
+            text-align: center;
+            margin-top: 1rem;
+            font-weight: 500;
+            padding: 0.5rem;
+        }
+        .reset-btn { background: #d97706; margin: 0 0.5rem; }
+        .new-game-btn { background: #2c7a4d; }
+        @media (max-width: 700px) { .match-grid { flex-direction: column; } body { padding: 1rem; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🃏 APUSH Matching Game</h1>
+    <div class="sub">Match the key term to its Definition, Causes, Effects, Continuity, or Compare & Contrast</div>
+
+    <div class="controls">
+        <div class="control-group">
+            <span>📅 Period:</span>
+            <select id="periodSelect">
+                <option value="1">Period 1 (1491–1607)</option>
+                <option value="2">Period 2 (1607–1754)</option>
+                <option value="3">Period 3 (1754–1800)</option>
+                <option value="4">Period 4 (1800–1848)</option>
+                <option value="5">Period 5 (1848–1865)</option>
+                <option value="6">Period 6 (1865–1898)</option>
+                <option value="7">Period 7 (1901–1945)</option>
+                <option value="8">Period 8 (1945–1980)</option>
+                <option value="9">Period 9 (1980–present)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <span>📌 Section:</span>
+            <select id="sectionSelect">
+                <option value="definition">Definition</option>
+                <option value="causes">Causes</option>
+                <option value="effects">Effects</option>
+                <option value="continuity">Continuity & Change</option>
+                <option value="compare">Compare & Contrast</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <span>🔢 Cards:</span>
+            <select id="cardCountSelect">
+                <option value="4">4 terms</option>
+                <option value="5" selected>5 terms</option>
+                <option value="6">6 terms</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <button id="newGameBtn" class="new-game-btn">🎲 New Game</button>
+            <button id="resetGameBtn" class="reset-btn">⟳ Reset Match</button>
+        </div>
+    </div>
+
+    <div class="game-area" id="gameArea">
+        <div class="score-board" id="scoreBoard">Matches: 0 / 0</div>
+        <div class="match-grid" id="matchGrid"></div>
+        <div class="message-area" id="messageArea"></div>
+    </div>
+</div>
+
+<script>
+    // Global array to hold all cards (will be filled by parts)
+    const cardsData = [];
+
+    // Helper to add cards from each part
+    window.addCards = function(cardsArray) {
+        cardsData.push(...cardsArray);
+    };
+
+    // ---------- GAME LOGIC ----------
+    let currentCards = [];
+    let terms = [];
+    let texts = [];
+    let selectedTermId = null;
+    let currentSection = 'definition';
+    let currentPeriod = 1;
+    let currentCount = 5;
+    let matchesMade = 0;
+    let totalPairs = 0;
+
+    function getSectionText(card, sectionType) {
+        const [id, period, title, definition, causes, effects, continuity, compare] = card;
+        switch(sectionType) {
+            case 'definition': return definition;
+            case 'causes': return causes;
+            case 'effects': return effects;
+            case 'continuity': return continuity;
+            case 'compare': return compare;
+            default: return definition;
+        }
+    }
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function initGame() {
+        const period = parseInt(document.getElementById('periodSelect').value);
+        const section = document.getElementById('sectionSelect').value;
+        const count = parseInt(document.getElementById('cardCountSelect').value);
+
+        currentPeriod = period;
+        currentSection = section;
+        currentCount = count;
+
+        let periodCards = cardsData.filter(c => c[1] === period);
+        if (periodCards.length === 0) {
+            document.getElementById('messageArea').innerHTML = '⚠️ No cards in this period. Try another period or ensure all cards are loaded.';
+            return;
+        }
+        const shuffledPeriod = shuffleArray([...periodCards]);
+        const selected = shuffledPeriod.slice(0, Math.min(count, periodCards.length));
+        totalPairs = selected.length;
+        matchesMade = 0;
+
+        terms = selected.map(card => ({ id: card[0], title: card[2], matched: false }));
+        terms = shuffleArray(terms);
+
+        texts = selected.map(card => ({
+            id: card[0],
+            cardId: card[0],
+            text: getSectionText(card, section),
+            matched: false
+        }));
+        texts = shuffleArray(texts);
+
+        selectedTermId = null;
+        updateScoreDisplay();
+        renderGame();
+    }
+
+    function updateScoreDisplay() {
+        document.getElementById('scoreBoard').innerHTML = `✅ Matches: ${matchesMade} / ${totalPairs}`;
+        if (matchesMade === totalPairs && totalPairs > 0) {
+            document.getElementById('messageArea').innerHTML = '🎉 Perfect! You matched all terms! Start a new game. 🎉';
+        } else {
+            document.getElementById('messageArea').innerHTML = 'Click a term, then click its matching description.';
+        }
+    }
+
+    function renderGame() {
+        const grid = document.getElementById('matchGrid');
+        grid.innerHTML = `
+            <div class="terms-column">
+                <div class="column-title">📜 Key Terms</div>
+                <div id="termsList"></div>
+            </div>
+            <div class="texts-column">
+                <div class="column-title">📖 ${getSectionDisplayName(currentSection)}</div>
+                <div id="textsList"></div>
+            </div>
+        `;
+        const termsContainer = document.getElementById('termsList');
+        const textsContainer = document.getElementById('textsList');
+
+        terms.forEach(term => {
+            const termDiv = document.createElement('div');
+            termDiv.className = `term-card ${term.matched ? 'matched' : ''}`;
+            if (!term.matched) termDiv.setAttribute('data-term-id', term.id);
+            termDiv.textContent = term.title;
+            if (!term.matched) {
+                termDiv.addEventListener('click', () => {
+                    if (term.matched) return;
+                    document.querySelectorAll('.term-card').forEach(t => t.classList.remove('selected'));
+                    termDiv.classList.add('selected');
+                    selectedTermId = term.id;
+                });
+            }
+            termsContainer.appendChild(termDiv);
+        });
+
+        texts.forEach(textItem => {
+            const textDiv = document.createElement('div');
+            textDiv.className = `text-card ${textItem.matched ? 'matched' : ''}`;
+            if (!textItem.matched) textDiv.setAttribute('data-text-id', textItem.id);
+            let displayText = textItem.text;
+            if (displayText.length > 200) displayText = displayText.substring(0, 200) + '…';
+            textDiv.textContent = displayText;
+            if (!textItem.matched) {
+                textDiv.addEventListener('click', () => {
+                    if (selectedTermId === null) {
+                        document.getElementById('messageArea').innerHTML = '⚠️ First click a term on the left.';
+                        return;
+                    }
+                    const termObj = terms.find(t => t.id === selectedTermId);
+                    if (!termObj || termObj.matched) {
+                        selectedTermId = null;
+                        document.getElementById('messageArea').innerHTML = 'That term is already matched. Choose another.';
+                        renderGame();
+                        return;
+                    }
+                    if (textItem.cardId === selectedTermId) {
+                        termObj.matched = true;
+                        textItem.matched = true;
+                        matchesMade++;
+                        updateScoreDisplay();
+                        selectedTermId = null;
+                        renderGame();
+                    } else {
+                        document.getElementById('messageArea').innerHTML = `❌ Wrong match! "${termObj.title}" does not match that text. Try again.`;
+                        selectedTermId = null;
+                        renderGame();
+                    }
+                });
+            }
+            textsContainer.appendChild(textDiv);
+        });
+    }
+
+    function getSectionDisplayName(section) {
+        const names = {
+            definition: 'Definition',
+            causes: 'Causes',
+            effects: 'Effects',
+            continuity: 'Continuity & Change',
+            compare: 'Compare & Contrast'
+        };
+        return names[section] || section;
+    }
+
+    function resetGame() {
+        if (terms.length === 0) return;
+        terms.forEach(t => t.matched = false);
+        texts.forEach(t => t.matched = false);
+        matchesMade = 0;
+        selectedTermId = null;
+        updateScoreDisplay();
+        renderGame();
+    }
+
+    // Event listeners
+    document.getElementById('newGameBtn').addEventListener('click', () => initGame());
+    document.getElementById('resetGameBtn').addEventListener('click', () => resetGame());
+    document.getElementById('periodSelect').addEventListener('change', () => initGame());
+    document.getElementById('sectionSelect').addEventListener('change', () => initGame());
+    document.getElementById('cardCountSelect').addEventListener('change', () => initGame());
+
+    // ---------- PART 1: PERIOD 1 CARDS (1–6) ----------
+    window.addCards([
+        [1,1,"Pre-Columbian Native Societies (c. 1491)","Diverse, complex societies adapted to environments. Examples: Aztecs (urban Tenochtitlan, tribute), Pueblos (maize, cliff dwellings), Eastern Woodlands (matrilineal Iroquois, hunting/farming mix). Cahokia (30,000 near St. Louis, 1200 CE). Maize cultivation → less hunting/gathering, permanent villages. Iroquois Confederacy. Animism.","Migration via Bering Strait; adaptation to regional environments.","Population growth (Tenochtitlan 250,000); complex political structures; vulnerability to European diseases later.","Continuity – Native societies continued adapting to environment. Change – Maize shifted some from nomadic to sedentary; Cahokia rose and declined pre‑1492.","Aztecs (centralized empire) vs. Iroquois (confederacy) vs. Pueblos (village‑based). All agricultural but different political structures."],
+        [2,1,"Columbus's Voyage (1492)","Triggered Columbian Exchange – global transfer of goods, people, diseases, ideas between Old and New Worlds.","European search for direct trade routes to Asia; Spanish sponsorship.","Native demographic catastrophe (80%+ died from disease); rise of transatlantic slave trade; European dominance.","Continuity – European desire for wealth/empire continued. Change – Before 1492, hemispheres separate; after, permanently linked.","Columbus vs. later explorers (Cabot, Vespucci) – Columbus first to establish lasting contact; others mapped/conquered."],
+        [3,1,"Columbian Exchange (1492 onward)","Widespread exchange of animals, plants, microbes, people. Horses transformed Native mobility; corn/potatoes → European population boom; smallpox killed millions; tobacco fueled plantation economies; slavery created racial caste systems.","Contact between previously separate hemispheres after 1492.","New World got horses, cattle, wheat, sugar, Old World diseases. Old World got corn, potatoes, tomatoes, tobacco, syphilis. Massive Native depopulation; African slavery expanded.","Continuity – Trade between hemispheres continued. Change – Before exchange, no horses in Americas, no tomatoes in Europe; after, both transformed agriculture and warfare.","Old World vs. New World contributions – Old gave animals/diseases; New gave crops (corn, potato) that fueled population growth globally."],
+        [4,1,"Valladolid Debates (1550–1551)","Sepúlveda argued Indians are 'natural slaves' – intellectually inferior, savage practices, no private property. Las Casas argued Indians are brothers – sophisticated societies, capacity for reason, share humanity and Christian brotherhood.","Spanish brutality and forced conversion; religious and moral questions.","No clear winner, but Las Casas helped shift some Spanish policies; set precedent for human rights discussions.","Continuity – European racism toward Natives persisted. Change – First formal debate on treatment of conquered peoples; influenced later arguments for Native rights.","Sepúlveda (Aristotelian natural slavery) vs. Las Casas (Thomistic natural law/human dignity). Both Christian but opposite conclusions."],
+        [5,1,"Encomienda System (1500s)","Forced Native labor on plantations and mines. Spanish crown granted colonists labor/tribute in exchange for 'protection' and Christian instruction.","Need for cheap labor after Columbus; Spanish desire for gold/silver.","Massive Native population decline; replaced by African slave labor; creation of mestizo/mulatto classes.","Continuity – Forced labor systems persisted (replaced by African slavery). Change – Encomienda legally ended mid‑1500s; replaced by repartimiento.","Encomienda vs. English indentured servitude – both forced labor; encomienda claimed 'protection/Christianization'; indentured had contract end date."],
+        [6,1,"New France (1608)","French colony centered on fur trade. Alliances and intermarriage with Natives (Métis). Few settlers, no representative assembly.","Fur trade (beaver pelts) highly profitable; French Catholic missions.","Allied with Huron against Iroquois; limited colonial population; lost to Britain in 1763.","Continuity – France never sent large settlers; fur trade remained central. Change – After 1763, France lost all North American colonies.","New France vs. New Spain vs. New England – France: few settlers, good Native relations; Spain: conquest, encomienda; England: large settlements, Native exclusion."]
+    ]);
+</script>
+<script>
+    // ---------- PART 2: PERIOD 2 CARDS (7–19) ----------
+    window.addCards([
+        [7,2,"Jamestown Founded (1607)","First permanent English settlement. Initially disastrous; tobacco saved colony.","Joint‑stock company (Virginia Company) seeking profit; English rivalry with Spain.","Headright system; Bacon's Rebellion → shift to African slavery; House of Burgesses (1619) – first representative assembly.","Continuity – English continued founding colonies. Change – Jamestown shifted from gold‑seeking to tobacco agriculture; from mostly male to families.","Jamestown vs. Plymouth (1620) – Jamestown profit‑driven, Anglican; Plymouth religious refuge, Separatist."],
+        [8,2,"First Africans in Jamestown (1619)","First recorded Africans in English North America. Initially indentured servants, set stage for race‑based chattel slavery.","Atlantic slave trade already established; labor demand in tobacco fields.","Gradual codification of chattel slavery (status of mother determined enslavement); rigid racial caste system.","Continuity – Slavery existed worldwide. Change – Race‑based, hereditary chattel slavery (unique to Americas). First Africans had rights; by 1660s, permanent enslavement codified.","African slavery vs. indentured servitude – chattel slavery permanent, hereditary, race‑based; indentured had end dates."],
+        [9,2,"Mayflower Compact (1620)","Agreement signed by Pilgrims at Plymouth. Established self‑government by majority rule. First written framework in English colony.","Pilgrims landed outside Virginia Company's jurisdiction; needed social contract.","Model for later democratic governance; influenced New England town meetings.","Continuity – English tradition of written agreements. Change – First social contract in New World; precedent for colonial charters and Declaration of Independence.","Mayflower Compact vs. House of Burgesses – Compact direct democracy (all male signers); House representative (elected)."],
+        [10,2,"New Amsterdam (1624–1664)","Dutch trading hub (later New York). Joint‑stock company, religious toleration, fur trade alliances with Iroquois (guns).","Dutch desire for commercial profit; mercantilism.","Became New York after English takeover (1664); legacy of religious and ethnic diversity.","Continuity – New York remained commercial and diverse under English. Change – Dutch patroon system replaced by English land grants; Dutch Reformed Church lost official status.","New Amsterdam vs. New England – Dutch focused on trade, tolerated diversity; English Puritans focused on religion, intolerant."],
+        [11,2,"Massachusetts Bay Colony / 'City upon a Hill' (1630)","Puritan colony led by John Winthrop. 'City upon a hill' – model Christian society. Self‑governance through freemen voting.","Religious persecution in England; desire for reformed Protestant society.","Religious intolerance (banished Roger Williams, Anne Hutchinson); town meeting government; foundation of New England identity.","Continuity – Puritan influence long after 1600s. Change – Religious uniformity gave way to toleration. 'City upon a hill' became American exceptionalism trope.","Massachusetts Bay vs. Rhode Island – Mass Bay religious intolerance; Rhode Island religious freedom, separation of church and state."],
+        [12,2,"Navigation Acts (1651–1730s)","British laws restricting colonial trade to English ships and enumerated goods (tobacco, sugar, cotton). Enforced mercantilism.","British desire to control trade and maximize wealth.","Limited colonial economic freedom; led to smuggling; salutary neglect allowed colonial autonomy; after 1763, stricter enforcement sparked resistance.","Continuity – Britain maintained mercantilism. Change – Salutary neglect (pre‑1763) vs. strict enforcement (post‑1763). Shift caused colonial resentment and revolution.","Navigation Acts vs. American mercantilism later (Hamilton's plan) – both protected domestic industry; British system benefited mother country; American system benefited new nation."],
+        [13,2,"Bacon's Rebellion (1676)","Nathaniel Bacon led frontier farmers (former indentured servants) attacking Natives then burning Jamestown, opposing Governor Berkeley's friendly Native policies.","Land scarcity for freed indentured servants; conflict with Natives; resentment toward coastal elite.","Planters turned to African slaves as more controllable labor force. Exposed class tensions. Accelerated shift to race‑based slavery.","Continuity – Class tensions between elite and poor persisted. Change – Shift from indentured servitude to slavery as primary labor; white unity across class developed after.","Bacon's Rebellion vs. Shays' Rebellion (1786) – both farmers against elites; Bacon attacked Natives and rich; Shays attacked courts over debt. Bacon accelerated slavery shift; Shays accelerated Constitution."],
+        [14,2,"Metacom's War / King Philip's War (1675–1676)","Bloody conflict between New England colonists and Native coalition led by Metacom (King Philip). Devastated Native power in New England.","Colonial expansion onto Native lands; broken treaties; pressure on Native resources.","Thousands dead on both sides; Native resistance crushed; New England colonists secured dominance; symbolized failure of coexistence.","Continuity – Native resistance elsewhere (Pontiac's Rebellion 1763). Change – After 1676, New England Natives never again posed major military threat.","Metacom's War vs. Pueblo Revolt (1680) – both uprisings; Pueblo succeeded temporarily; Metacom failed disastrously. Different outcomes due to Spanish vs. English colonial patterns."],
+        [15,2,"Pueblo Revolt (1680)","Successful Native uprising against Spanish in New Mexico. Destroyed churches, killed settlers, drove Spanish out for ~12 years.","Forced labor (encomienda), forced conversion, suppression of Pueblo religion.","Spanish returned with more tolerance; became more cautious about forced conversion; symbol of Native resistance.","Continuity – Spanish colonial control eventually reestablished. Change – Only successful Native expulsion of Europeans in North America; Spanish changed tactics afterward.","Pueblo Revolt vs. Metacom's War – Pueblo succeeded temporarily; Metacom failed. Different outcomes due to Spanish vs. English colonial patterns."],
+        [16,2,"Salem Witch Trials (1692)","Series of hearings and executions for alleged witchcraft; 20+ executed. Example of religious extremism and social anxiety.","Puritan religious intensity; social tensions (family feuds, economic changes); fear of outsiders/change.","Decline of Puritan religious authority; shift toward rational/Enlightenment thinking; caution against mass hysteria.","Continuity – Religious enthusiasm continued (Great Awakening 1730s‑40s). Change – After Salem, legal standards changed (spectral evidence no longer allowed); Puritan theocracy weakened.","Salem vs. European witch hunts – both used spectral evidence; Salem scale smaller but became symbol of American religious extremism."],
+        [17,2,"Stono Rebellion (1739)","Slave uprising in South Carolina. ~20 enslaved people gathered near Stono River, killed several whites, attempted to flee to Spanish Florida.","Brutal conditions of chattel slavery; Spanish promise of freedom to runaways.","Stricter slave codes (Negro Act of 1740) – prohibited assembly, education, earning money; reduced enslaved people's autonomy.","Continuity – Slave rebellions continued (NY 1712, Gabriel 1800, Nat Turner 1831). Change – After Stono, South Carolina's slave codes became the model for other colonies; enslaved people's legal rights virtually eliminated.","Stono vs. Nat Turner (1831) – Stono goal: reach Spanish Florida; Turner's religious vision. Both crushed; Stono led to stricter codes; Turner's led to even harsher codes and anti‑abolitionist backlash."],
+        [18,2,"First Great Awakening (1730s–1770s)","Religious revival emphasizing emotional, personal faith. Key figures: Jonathan Edwards ('Sinners in the Hands of an Angry God'), George Whitefield. Old Lights vs. New Lights.","Reaction against dry, intellectual Enlightenment rationalism; desire for emotional religious experience.","Undermined established church authority; encouraged individualism and questioning of authority; fostered shared colonial identity (first 'American' event); increased religious denominations (Baptists, Methodists).","Continuity – Religious revivals recur (Second Great Awakening 1800s). Change – Before, colonies had established churches; after, religious pluralism and disestablishment. First time colonists saw themselves as 'Americans' across colonies.","First Great Awakening vs. Second Great Awakening. First: individual salvation, emotional preaching; Second: social reform (abolition, temperance), Charles Finney. Both undermined authority."],
+        [19,2,"Enlightenment (18th century)","Intellectual movement emphasizing reason, science, natural law, and individual rights. Key figures: John Locke (natural rights: life, liberty, property), Montesquieu (separation of powers), Rousseau (social contract).","Scientific Revolution; European philosophers who challenged absolutism; colonial education and transatlantic print culture.","Philosophical foundation for American Revolution; influenced Declaration of Independence, Constitution, Bill of Rights.","Continuity – Enlightenment ideals remain central. Change – Before, divine right of kings; after, government by consent.","Enlightenment vs. Great Awakening – reason vs. emotion; both undermined traditional authority from opposite directions."]
+    ]);
+</script>
+<script>
+    // ---------- PART 3: PERIOD 3 CARDS (20–57) ----------
+    window.addCards([
+        [20,3,"French and Indian War / Seven Years' War (1754–1763)","Global conflict between Britain and France. In North America, Britain (+ colonists) fought France (+ Indian allies) over control of the Ohio River Valley. Ended with Treaty of Paris (1763): Britain gained French Canada and all land east of the Mississippi River; France removed; Spain got Louisiana.","Competing claims to Ohio Valley; colonists wanted to expand west; French built forts to block them.","Britain incurred massive war debt → ended salutary neglect → imposed new taxes on colonists (Sugar Act, Stamp Act). Britain gained vast territory but also faced Pontiac's Rebellion (1763). The Proclamation of 1763 (forbidding western settlement) angered colonists.","Continuity – Anglo‑French rivalry continued globally, but never again in North America. Change – Before the war, France was a major power in North America; after, Britain was dominant. Colonists had fought alongside Britain as partners; after the war, they were treated as subjects to be taxed, fueling independence sentiment.","French and Indian War vs. American Revolution. In the French war, colonists fought with the British against a common enemy; in the Revolution, they fought against the British. The war debt from the first caused the imperial crisis that led to the second."],
+        [21,3,"Albany Plan of Union (1754)","Benjamin Franklin's proposal for a unified colonial government (Grand Council) to manage defense and Indian affairs. Each colony would send delegates, with a president appointed by the Crown. Rejected by both the colonial assemblies and the British government.","Need for coordinated defense during the French and Indian War; Franklin recognized that disunity made the colonies vulnerable.","Set a precedent for later unification (the Continental Congress, 1774). Franklin's 'Join or Die' cartoon (a snake cut into pieces) became a powerful symbol of colonial unity and was widely reprinted during the Revolution.","Continuity – Colonial assemblies continued to act independently until the 1770s. Change – The Albany Plan was the first formal proposal for a federal‑style American government; although rejected, its framework (a central council with delegated powers) previewed the Articles of Confederation and the Constitution.","Albany Plan vs. Articles of Confederation (1781). Both created a central council with limited authority; the Albany Plan had a Crown‑appointed president, while the Articles had no executive. Both gave the states/colonies significant power and were ultimately rejected or replaced."],
+        [22,3,"Pontiac's Rebellion (1763)","A Native American uprising led by Ottawa chief Pontiac against British forts and settlements in the Great Lakes region. Natives attacked British posts, destroyed supply lines, and killed hundreds of settlers.","After the French and Indian War, the British took control of former French lands, refused to continue the French practice of giving gifts to Natives, and allowed settlers to move onto Native lands without negotiation. Natives saw the British as a far greater threat than the French.","The British response was costly and brutal (including the distribution of smallpox‑infected blankets at Fort Pitt). To prevent further costly wars, the British issued the Proclamation of 1763, which forbade colonial settlement west of the Appalachian Mountains – one of the major grievances that led to the American Revolution.","Continuity – Native resistance to European expansion continued (Metacom's War, later Tecumseh). Change – Pontiac's Rebellion directly triggered the Proclamation Line, which angered colonists and contributed to revolutionary sentiment. It also showed Britain that controlling the interior would be expensive and difficult.","Pontiac's Rebellion vs. Metacom's War (1675‑76). Both were pan‑Native uprisings against colonial expansion. Metacom's War occurred in New England and was crushed with high casualties; Pontiac's Rebellion in the Great Lakes led to a negotiated peace but forced Britain to change policy (the Proclamation Line). Both failed to stop expansion, but Pontiac's had a direct impact on British colonial policy."],
+        [23,3,"Proclamation of 1763 (1763)","British royal decree that forbade colonial settlement west of the Appalachian Mountains. The land was reserved for Native Americans. The Proclamation also established four new colonies (Quebec, East Florida, West Florida, Grenada) and regulated Indian trade.","British desire to avoid further expensive and bloody conflicts with Natives after Pontiac's Rebellion; Britain needed time to organize the newly acquired western territories.","Angered colonists who had fought in the French and Indian War and expected to be rewarded with western land. Many colonists ignored the Proclamation and moved west anyway, increasing tensions with both Natives and British authorities. It became one of the major grievances listed in the Declaration of Independence.","Continuity – Britain had attempted to restrict colonial expansion before (e.g., 1609 charter limits). Change – Before 1763, colonists largely accepted British regulation of trade but not of settlement; after 1763, the Proclamation directly restricted westward movement, which many colonists saw as an attack on their liberty and prosperity.","Proclamation of 1763 vs. Northwest Ordinance (1787). The Proclamation was a British attempt to restrict settlement to protect Native lands (and British administrative control); the Northwest Ordinance was an American attempt to encourage settlement (while eventually banning slavery in the territory). Both regulated western lands, but with opposite aims."],
+        [24,3,"Sugar Act (1764)","British tax on foreign molasses imported into the colonies; expanded customs service; allowed trials without juries (vice‑admiralty courts). Unlike the earlier Molasses Act (1733), the Sugar Act was strictly enforced.","British need to raise revenue to pay off massive debt from the French and Indian War; Prime Minister Grenville's plan to make colonies pay for their own defense.","Colonists argued 'no taxation without representation' – they had no seats in Parliament, so Parliament had no right to tax them directly. Merchants were angered by stricter enforcement. It was the first tax explicitly aimed at raising revenue, not just regulating trade.","Continuity – Britain had taxed colonial trade before (Molasses Act 1733, mostly unenforced). Change – The Sugar Act was enforced and designed to raise revenue, not merely regulate commerce. This shift from regulation to taxation without representation sparked the core colonial grievance.","Sugar Act vs. Stamp Act (1765). The Sugar Act was an external tax (on imported goods), and colonists were less unified against it. The Stamp Act was an internal tax (direct on colonists, on paper goods), and it provoked massive, unified resistance, including the Stamp Act Congress and boycotts."],
+        [25,3,"Stamp Act (1765)","First direct tax on colonists – required paid stamps on printed goods (newspapers, legal documents, playing cards, dice). An internal tax – paid directly by colonists, not through trade.","British need for additional revenue after the Sugar Act proved insufficient and faced resistance.","Violent protests, boycotts, and the formation of the Sons of Liberty, who intimidated stamp distributors. The Stamp Act Congress (1765) brought nine colonies together for the first time, issuing a Declaration of Rights and Grievances. Parliament repealed the Stamp Act in 1766 but immediately passed the Declaratory Act, asserting its full authority to make laws binding on the colonies 'in all cases whatsoever.'","Continuity – Colonial boycotts of British goods became a standard tactic of resistance (used later against Townshend Acts, Tea Act). Change – The Stamp Act Congress was the first intercolonial political meeting, laying the groundwork for the Continental Congress. The repeal showed that economic pressure worked, but the Declaratory Act kept the constitutional debate alive.","Stamp Act vs. Townshend Acts (1767). The Stamp Act was an internal, direct tax (repealed after protests). The Townshend Acts were external duties on imported goods (glass, lead, paint, tea), designed to be less controversial, but they still provoked boycotts and led to the Boston Massacre."],
+        [26,3,"Townshend Acts (1767–1768)","Taxes on imported goods (glass, lead, paint, paper, tea). The revenue was used to pay the salaries of royal governors and judges, making them independent of colonial assemblies. Also created the American Board of Customs Commissioners to enforce trade laws.","British need for revenue after the Stamp Act was repealed; Chancellor of the Exchequer Charles Townshend wanted to assert Parliament's authority and reduce colonial autonomy.","Colonial boycotts – especially of British luxury goods. The Daughters of Liberty encouraged producing homespun cloth as an alternative. British troops were sent to Boston in 1768 to maintain order, leading directly to the Boston Massacre (1770). Most Townshend duties were repealed in 1770, except for the tax on tea, which was kept to symbolically assert Parliament's right to tax.","Continuity – Taxation without representation remained the core grievance. Change – The Townshend Acts attacked colonial self‑government by making governors and judges financially independent of elected assemblies, which colonists saw as a dangerous precedent.","Townshend Acts vs. Sugar Act. Both were external duties, but the Townshend Acts explicitly aimed to undermine colonial political autonomy (by paying royal officials). The Sugar Act was more about raising revenue and enforcing existing trade regulations."],
+        [27,3,"Boston Massacre (1770)","British soldiers fired into a crowd of colonists in Boston, killing five men. The crowd had been taunting the soldiers and throwing snowballs, rocks, and sticks. The event was quickly turned into propaganda by Samuel Adams, Paul Revere, and other Patriots.","Tensions from the presence of British troops (sent after the Townshend Acts); street fights between soldiers and laborers; the 'tarring and feathering' of customs officials; a mob atmosphere.","Increased anti‑British sentiment throughout the colonies. The soldiers were tried (John Adams defended them) and most were acquitted or given light punishment. British troops were withdrawn from Boston to Castle William, temporarily reducing tensions. Paul Revere's engraving of the 'Bloody Massacre' became a powerful Patriot propaganda tool.","Continuity – Military‑civilian clashes continued (Lexington and Concord, 1775). Change – After the Massacre, British troops were removed from Boston (temporary), and the Patriot propaganda effort turned many moderate colonists toward resistance.","Boston Massacre vs. Kent State shootings (1970). Both involved armed forces firing on civilians, both were used as propaganda by anti‑government movements, and both inflamed public opinion. The Boston Massacre killed five; Kent State killed four."],
+        [28,3,"Tea Act (1773)","Granted the British East India Company a monopoly on tea sales in the colonies. It actually lowered the price of tea (by eliminating middlemen) but colonists saw it as a trick to make them accept the principle of parliamentary taxation (the tax on tea remained).","The British East India Company was near bankruptcy, with huge tea surpluses. Parliament wanted to save it and also assert its right to tax the colonies.","The Boston Tea Party (December 16, 1773) – members of the Sons of Liberty, disguised as Mohawk Indians, dumped 342 chests of tea into Boston Harbor. This destroyed about £10,0
